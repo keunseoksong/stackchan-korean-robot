@@ -1,4 +1,74 @@
+> 🤖 **AI 작성 문서 / AI-generated documentation**
+> 이 문서는 **AI 에이전트**가 코드·로그·실측값을 근거로 작성했습니다. 내용이 실제 동작과 다르면 코드를 우선하세요.
+> This README was written by an **AI agent** from the actual code and measured logs. When in doubt, trust the code.
+
+---
+
 # stackchan-korean-robot
+
+---
+
+# 🇰🇷 한국어
+
+## 개요
+**M5Stack CoreS3 + StackChan** 데스크 로봇을 한국어 음성 컴패니언으로 쓰는 프로젝트. 노래방식 가사(4줄, 초록
+하이라이트), 박자에 맞춘 LED 링, 음악 중 머리 고정 자세, 머리 쓰담 반응이 들어 있다.
+
+| 구성 | 경로 | 내용 |
+|---|---|---|
+| 펌웨어 패치 | `firmware/main/` | [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) 수정분(디스플레이·가사·터치·서보·오디오 카운터) + 폰트 |
+| 서버 | `upstream-server/` | [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) + **우리 플러그인**(`play_music`, `face_track`, `kw_intent`, `michel_stt`→`stt`, `read_text`, `volume_control`) |
+| PC 쪽 | `server/tray`, `server/reader`, `bc250/` | 트레이 메뉴(머리 자세·볼륨·낭독), PySide6 낭독 창, 브리지 런처·음악 라이브러리·BPM 스캔 |
+
+## 전체 흐름
+
+```
+ StackChan (ESP32-S3)                Windows GPU 박스               bc-250 (상시)
+ ┌──────────────────┐  WS :8010   ┌────────────────────────┐  HTTP  ┌──────────────────┐
+ │ xiaozhi 펌웨어    │ ──────────▶ │ xiaozhi-server (python)│ ─────▶ │ 브리지 :8778      │
+ │  · VAD/Opus      │ ◀────────── │  · ASR  -> :8792       │ ◀───── │  · LLM 선택       │
+ │  · 가사 렌더      │             │  · LLM  -> :8778       │        │  · 음악 라이브러리 │
+ │  · 서보/LED      │             │  · TTS  -> :8791       │        │  · /music/* API   │
+ └──────────────────┘             └────────────────────────┘        └──────────────────┘
+```
+
+## 포트
+
+| 포트 | 위치 | 용도 |
+|---|---|---|
+| 8010 | GPU 박스 | xiaozhi-server 웹소켓(로봇 접속) |
+| 8778 | bc-250 | LLM 브리지(OpenAI 호환, 모델 id `michel-local`) |
+| 8791 / 8792 | GPU 박스 | TTS / STT — [`local-voice-server`](https://github.com/keunseoksong/local-voice-server) |
+
+## 핵심 기능
+- **가사 싱크** — 서버가 곡 시작 때 스케줄을 한 번에 보내고
+  `{"type":"lyrics","dur":223.0,"lines":[{"t":15.2,"rows":["...","..."]}]}`,
+  로봇은 자기 오디오 프레임 카운터로 시계를 잡는다(`{"type":"playpos","rx":..,"played":..}`).
+  그래서 네트워크 지터·2~5초 버퍼와 무관하게 정확하다. 줄은 최대 4행으로 감싸고, 부르는 줄은 초록·나머지는 흰색.
+- **음악 중 머리 자세** — `head.json`(`{"yaw":-20,"pitch":20}`)을 곡 시작 때 읽는다. 트레이 메뉴가 이 파일을 쓴다.
+- **머리 쓰담** — 머리 위 Si12T 정전식 센서(I2C `0x68`, 3존, 50ms 폴링, 3회 디바운스).
+  쓰담으면 idle 흔들기 정지 + `loving`, 손 떼면 5초 `happy` + 끄덕임 후 아이들 복귀.
+- **LED 링** — 곡 박자에 맞춰 4박 × 6색 팔레트로 순환(느린 랜덤워크 방식 폐기).
+- **얼굴 레이어 숨김** — 가사가 떠 있는 동안 표정 레이어를 가려 글자와 겹치지 않게.
+- **한국어 폰트** — Noto Sans CJK KR을 `lv_font_conv`로 서브셋(UI 20px, 30px 변형). 직접 만든 생성기는
+  비트맵 행 패킹이 깨져 ASCII가 무너져서 폐기.
+
+## 펌웨어 적용
+`firmware/main/`는 upstream과 같은 상대 경로 구조다. 같은 버전의 `xiaozhi-esp32`에 덮어쓰고 폰트를
+`main/boards/m5stack/stackchan/assets/font/`에 넣은 뒤 `idf.py build`.
+
+플래시 배치(16MB):
+```
+0x20000   xiaozhi.bin            (앱)
+0x800000  configured_assets.bin  (폰트 + 표정 자산)
+```
+
+## 포함하지 않는 것
+bin/전체롬 덤프, `build/`, `managed_components/`, `music_cache/`, 모델 가중치, 로그, 페르소나 프롬프트.
+
+---
+
+# 🇬🇧 English
 
 A **M5Stack CoreS3 + StackChan** desk robot turned into a Korean voice companion with a
 karaoke-style music player: synced 4-line lyrics, beat-coloured LED ring, a fixed "watching you"
@@ -12,7 +82,7 @@ Three parts live here:
 | Server | `upstream-server/` | [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) python server + **our** plugins (`play_music`, `face_track`, `kw_intent`, `michel_stt`, `read_text`, `volume_control`) |
 | PC side | `server/tray`, `server/reader`, `bc250/` | tray launcher (menu: head pose/volume/reader), PySide6 reader, bridge launcher + music library + BPM scan |
 
-## Runtime topology
+### Runtime topology
 
 ```
  StackChan (ESP32-S3)                    Windows GPU box                 bc-250 (always-on)
@@ -24,7 +94,7 @@ Three parts live here:
  └──────────────────┘               └────────────────────────┘           └──────────────────┘
 ```
 
-## Ports
+### Ports
 
 | Port | Where | Purpose |
 |---|---|---|
@@ -33,7 +103,7 @@ Three parts live here:
 | 8791 / 8792 | GPU box | TTS / STT — see [`local-voice-server`](https://github.com/keunseoksong/local-voice-server) |
 | 7860? – | — | not used: the Gradio UI was removed from this deployment |
 
-## Features worth knowing
+### Features worth knowing
 
 - **Karaoke lyrics.** Server sends the whole schedule once
   `{"type":"lyrics","dur":223.0,"lines":[{"t":15.2,"rows":["...","..."]},...]}`,
@@ -50,7 +120,7 @@ Three parts live here:
 - **Korean font** is generated from Noto Sans CJK KR with `lv_font_conv` (20 px UI + 30 px variant) —
   the hand-rolled generator was discarded because its bitmap row packing corrupted ASCII glyphs.
 
-## Firmware: how the patches apply
+### Firmware: how the patches apply
 
 `firmware/main/` mirrors the upstream tree (`main/application.cc`, `main/display/*`,
 `main/boards/m5stack/stackchan/stackchan.cc`, ...). Copy them over a clean
@@ -64,12 +134,12 @@ Flash layout used here (16 MB):
 0x800000  configured_assets.bin  (fonts + emote assets)
 ```
 
-## Not included
+### Not included
 
 Binaries (`xiaozhi.bin`, `configured_assets.bin`, full flash dumps), `build/`, `managed_components/`,
 `music_cache/`, model weights, logs, and any persona/system-prompt text.
 
-## Related repositories
+### Related repositories
 - [`local-voice-server`](https://github.com/keunseoksong/local-voice-server) — TTS/STT
 - [`local-voice-assistant`](https://github.com/keunseoksong/local-voice-assistant) — bridge, PWA, phone app
 - [`vector-korean-wirepod`](https://github.com/keunseoksong/vector-korean-wirepod) — the other robot on the same stack
