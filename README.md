@@ -55,7 +55,7 @@
 
 ## 펌웨어 적용
 `firmware/main/`는 upstream과 같은 상대 경로 구조다. 같은 버전의 `xiaozhi-esp32`에 덮어쓰고 폰트를
-`main/boards/m5stack/stackchan/assets/font/`에 넣은 뒤 `idf.py build`.
+`firmware/main/main/boards/m5stack/stackchan/assets/font/`에 넣은 뒤 `idf.py build`.
 
 플래시 배치(16MB):
 ```
@@ -125,7 +125,7 @@ Three parts live here:
 `firmware/main/` mirrors the upstream tree (`main/application.cc`, `main/display/*`,
 `main/boards/m5stack/stackchan/stackchan.cc`, ...). Copy them over a clean
 `xiaozhi-esp32` checkout of the same version, drop the fonts into
-`main/boards/m5stack/stackchan/assets/font/`, then `idf.py build`.
+`firmware/main/main/boards/m5stack/stackchan/assets/font/`, then `idf.py build`.
 
 Flash layout used here (16 MB):
 
@@ -145,3 +145,17 @@ Binaries (`xiaozhi.bin`, `configured_assets.bin`, full flash dumps), `build/`, `
 - [`vector-korean-wirepod`](https://github.com/keunseoksong/vector-korean-wirepod) — the other robot on the same stack
 
 Protocol details: [`docs/PROTOCOL.md`](docs/PROTOCOL.md) · Agent guide: [`docs/AGENT.md`](docs/AGENT.md) · Models: [`docs/MODELS.md`](docs/MODELS.md)
+
+---
+
+# License / 라이선스
+
+- **Our code**: MIT — see [`LICENSE`](LICENSE).
+- **Third-party components** (bundled source, runtime deps, fonts, models): see
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Each part keeps its own license; nothing here is
+  GPL/AGPL, so MIT + Apache-2.0 + OFL components combine without copyleft conflict.
+- **Models are not distributed** — download links only (`docs/MODELS.md`). Model licenses (Apache-2.0 for
+  Qwen3-TTS, MIT for Whisper weights) apply to whoever downloads them.
+
+자체 코드는 MIT, 서드파티는 각자의 라이선스를 따릅니다(고지는 `THIRD_PARTY_NOTICES.md`).
+모델 가중치는 저장소에 포함하지 않고 링크만 제공합니다 — 가중치 라이선스는 내려받는 사람에게 적용됩니다.

@@ -33,3 +33,7 @@ logs/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# 예외: 펌웨어 폰트 자산(OFL 1.1 파생물)은 저장소에 포함한다 — 고지는 같은 폴더의 OFL.txt
+!firmware/main/main/boards/m5stack/stackchan/assets/font/*.bin
+!firmware/main/main/boards/m5stack/stackchan/assets/font/OFL.txt
