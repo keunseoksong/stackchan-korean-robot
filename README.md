@@ -17,7 +17,7 @@
 | 구성 | 경로 | 내용 |
 |---|---|---|
 | 펌웨어 패치 | `firmware/main/` | [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) 수정분(디스플레이·가사·터치·서보·오디오 카운터) + 폰트 |
-| 서버 | `upstream-server/` | [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) + **우리 플러그인**(`play_music`, `face_track`, `kw_intent`, `michel_stt`→`stt`, `read_text`, `volume_control`) |
+| 서버 | `upstream-server/` | [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) + **우리 플러그인**(`play_music`, `kw_intent`, `michel_stt`→`stt`, `read_text`, `volume_control`) |
 | PC 쪽 | `server/tray`, `server/reader`, `bc250/` | 트레이 메뉴(머리 자세·볼륨·낭독), PySide6 낭독 창, 브리지 런처·음악 라이브러리·BPM 스캔 |
 
 ## 전체 흐름
@@ -67,15 +67,13 @@
   음악·낭독·카메라 의도는 `kw_intent`가 즉시 판정하고, 곡 선택(LLM)만 브리지 `/music/play`가 맡는다.
 - 터치로 언제든 턴을 끊을 수 있고, 낭독 중 터치는 정지가 아니라 **일시정지**로 처리된다.
 
-### 2) 카메라 — "이거 뭐야" · 얼굴 추적
+### 2) 카메라 — "이거 뭐야"
 
 "이거 뭐야·이게 뭐야·봐줘" 같은 발화( STT가 "이거몰라"로 받아쓰는 변형까지 )를 `kw_intent`의 `LOOK_WORDS`가
 잡으면 플러그인 `look_at`이 MCP 툴 `self_camera_take_photo`로 촬영한다. base64 JPEG을 비전 모델에 넘겨
 "무엇이 보이는지, 한두 문장, 사실만, 역할극 없이"를 받아 **그 문장을 그대로 TTS로 읽는다.**
 촬영에 실패하면 "사진을 못 찍었어. 다시 해볼래?"로 끝난다.
 
-`face_track.py`는 별개로 주기적으로 스냅샷을 받아 **cv2 YuNet**으로 얼굴을 찾고 `neck.set_angles`로 고개를
-돌린다. 대화·음악·낭독 중에는 건너뛴다(서보 충돌 방지).
 
 ### 3) 문서 낭독
 
@@ -120,7 +118,7 @@ Three parts live here:
 | Part | Path | What |
 |---|---|---|
 | Robot firmware patches | `firmware/main/` | our changes to [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) (display, lyrics, touch, servos, audio counters) |
-| Server | `upstream-server/` | [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) python server + **our** plugins (`play_music`, `face_track`, `kw_intent`, `michel_stt`, `read_text`, `volume_control`) |
+| Server | `upstream-server/` | [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) python server + **our** plugins (`play_music`, `kw_intent`, `michel_stt`, `read_text`, `volume_control`) |
 | PC side | `server/tray`, `server/reader`, `bc250/` | tray launcher (menu: head pose/volume/reader), PySide6 reader, bridge launcher + music library + BPM scan |
 
 ### Runtime topology
@@ -177,15 +175,13 @@ Emotion tags in the reply are mapped to faces; in idle the face changes every 8�
   selection (LLM) goes through the bridge's `/music/play`.
 - A touch aborts the turn at any time; a touch while reading means **pause**, not stop.
 
-#### 2) Camera — "what is this?" and face tracking
+#### 2) Camera — "what is this?"
 
 When `kw_intent`'s `LOOK_WORDS` match ("what is this", "look at this", including the common ASR variants),
 the `look_at` tool takes a photo through the MCP tool `self_camera_take_photo`, sends the base64 JPEG to the
 vision model and **reads the resulting sentence aloud** (one or two sentences, facts only, no role-play).
 A failed capture ends with "사진을 못 찍었어. 다시 해볼래?".
 
-`face_track.py` is separate: it snapshots periodically, finds faces with **cv2 YuNet** and turns the neck via
-`neck.set_angles`. It is skipped during conversation, music and reading to avoid servo fights.
 
 #### 3) Document reading (read_text)
 

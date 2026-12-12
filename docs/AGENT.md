@@ -13,7 +13,6 @@
 upstream-server/app.py                                  server bootstrap
 upstream-server/core/connection.py                      websocket routing (_route_message)
 upstream-server/plugins_func/functions/play_music.py     song pick -> stream -> lyrics schedule -> LED/head
-upstream-server/plugins_func/functions/face_track.py     camera face following (optional)
 upstream-server/plugins_func/functions/kw_intent.py      keyword intent (music on/off, volume, exit)
 upstream-server/plugins_func/functions/michel_stt.py     ASR wrapper (local :8792)
 upstream-server/plugins_func/functions/read_text.py      long-form reading with pause/resume

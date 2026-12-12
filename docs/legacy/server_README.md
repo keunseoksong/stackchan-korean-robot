@@ -18,7 +18,6 @@ D:\Stackchan\
       kw_intent.py            키워드 의도 분류
       michel_stt.py           STT 후처리
       volume_control.py       볼륨 명령
-      face_track.py           얼굴 추적 (현재 훅 비활성)
     reader_pyside\            낭독 전처리 엔진 (reader.py 를 read_text 가 import)
       reader.py               텍스트 정규화·문단 분할 (3540 TextPrep 계열)
       reader_ui.py, reader_app.py

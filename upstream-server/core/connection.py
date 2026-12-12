@@ -265,15 +265,6 @@ class ConnectionHandler:
 
             # 在后台初始化配置和组件（完全不阻塞主循环）
             asyncio.create_task(self._background_initialize())
-            # [stackchan] face tracking — 카메라로 얼굴을 찾아 고개를 돌린다.
-            # 모듈이 없으면 조용히 건너뛴다(서버 동작에 영향 없음).
-            try:
-                from plugins_func.functions.face_track import face_track_loop as _ftl  # disabled
-
-                pass  # face tracking disabled 2026-12-11
-            except Exception:
-                pass
-
             try:
                 async for message in self.websocket:
                     await self._route_message(message)
