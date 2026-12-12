@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Build output / binaries (never commit)
+*.exe
+*.dist/
+build/
+dist/
+_internal/
+*.spec.bak
+
+# Models & weights
+models/
+*.bin
+*.gguf
+*.onnx
+*.pt
+*.safetensors
+*.pth
+*.wav
+*.mp3
+*.m4a
+
+# Runtime artifacts
+logs/
+*.log
+*.bak
+*.bak_*
+*.tmp
+.DS_Store
+Thumbs.db
